@@ -1,0 +1,28 @@
+# secrets and local configuration
+.env
+*.env
+secrets.properties
+local.properties
+*.keystore
+*.jks
+*.p12
+*.pem
+*.key
+
+# build output and binaries (published in GitHub Releases)
+*.apk
+*.exe
+*.idsig
+build/
+dist/
+.gradle/
+.kotlin/
+
+# tooling
+.venv/
+__pycache__/
+.pytest_cache/
+.ruff_cache/
+node_modules/
+*.bak*
+*.log

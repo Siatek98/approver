@@ -1,0 +1,11 @@
+[Unit]
+Description=Approver - hasło do sudo zatwierdzane na telefonie (tylko WireGuard)
+After=network-online.target
+
+[Service]
+ExecStart=/usr/bin/python3 -u %h/Projects/approver/server/approver.py
+Restart=always
+RestartSec=10
+
+[Install]
+WantedBy=default.target

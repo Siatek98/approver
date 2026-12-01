@@ -1,0 +1,28 @@
+#!/usr/bin/env python3
+"""SUDO_ASKPASS: pyta telefon (przez serwer Approver) i wypisuje hasło dla sudo.
+
+Polecenie do pokazania serwer odczytuje sam z /proc (rodzicem tego procesu musi być
+prawdziwe sudo), więc na telefonie jest dokładnie to, co sudo ma uruchomić.
+"""
+import json
+import os
+import socket
+import sys
+
+sock_path = os.environ.get("APPROVER_SOCKET") or f"{os.environ.get('XDG_RUNTIME_DIR') or f'/run/user/{os.getuid()}'}/approver.sock"
+try:
+    s = socket.socket(socket.AF_UNIX, socket.SOCK_STREAM)
+    s.connect(sock_path)
+    s.sendall((json.dumps({"prompt": " ".join(sys.argv[1:])}) + "\n").encode())
+    s.settimeout(200)
+    answer = json.loads(s.makefile().readline() or "{}")
+except (OSError, ValueError) as e:
+    print(f"approver: serwer nie działa ({e}) – systemctl --user start approver", file=sys.stderr)
+    sys.exit(1)
+
+if answer.get("ok") and answer.get("password"):
+    sys.stdout.write(answer["password"] + "\n")
+    sys.exit(0)
+reason = {"denied": "odrzucone na telefonie", "expired": "brak decyzji w 2 minuty"}.get(answer.get("reason"), answer.get("reason"))
+print(f"approver: {reason}", file=sys.stderr)
+sys.exit(1)
